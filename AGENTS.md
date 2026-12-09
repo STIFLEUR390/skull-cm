@@ -10,6 +10,10 @@ Skull est une plateforme SaaS de gestion d'établissements scolaires et de centr
 - **Paiements.** Pas de paiement en ligne obligatoire : le parent ou l'élève paie à la caisse en espèces, ou à la banque selon la procédure que l'établissement décrit lui-même. La saisie crée un paiement en attente ; seul un rôle dédié (intendant, économe, directeur, caissier selon paramétrage) le valide ; le reçu numéroté n'existe qu'après validation. Un reçu émis ne se modifie pas, il s'annule par un mouvement inverse tracé.
 - **Monnaie et fuseau.** Montants en francs CFA entiers (`i64`), jamais de flottant, jamais de centimes. Fuseau `Africa/Douala`. Dates au format camerounais.
 - **Deux sous-systèmes, un seul code.** Chaque classe, matière et bulletin appartient à un sous-système francophone ou anglophone. Les niveaux, barèmes (note /20 ou lettres GCE A–U / A–F), coefficients et documents diffèrent : ces différences vivent dans les données (seeders et tables de référence), pas dans des `if` éparpillés. L'interface est traduite en FR et EN.
+- **Bilingue, français par défaut.** Toute chaîne affichée vient d'une traduction : aucune chaîne en dur dans un handler ou une page. Le français est la langue par défaut, l'anglais la seconde ; l'utilisateur bascule quand il veut et son choix est mémorisé, la langue de l'établissement servant de repli. Les emails transactionnels, les notifications et les PDF sont rendus dans la langue du destinataire. Une page est considérée finie quand elle est utilisable dans les deux langues.
+- **Pages publiques.** Le site vitrine (accueil, fonctionnalités, tarifs, FAQ, contact, mentions légales, formulaire d'admission par établissement) est accessible sans session, rendu côté serveur, léger et bilingue. Ces pages ne lisent aucune donnée d'établissement privée et ne dépendent d'aucun module souscrit.
+- **Style : shadcn/ui et thèmes.** Composants shadcn/ui copiés dans le dépôt (jamais une dépendance opaque), tokens de thème en variables CSS (primaire, accent, surfaces, succès/alerte/erreur), thème clair et sombre, couleur propre à chaque établissement, contraste AA et cibles tactiles d'au moins 44 px. Aucun style ad hoc hors de ces tokens.
+- **Pas de SMS.** Aucune passerelle SMS dans Skull : notifications par email et messagerie interne, temps réel via Reverb. Ne pas ajouter de dépendance SMS.
 - **Abonnement SaaS, pas de plugin payant.** Chaque établissement paie un abonnement mensuel ou annuel, puis choisit ses modules facturés à la carte (bibliothèque, SMS, transport, admissions…). Les modules souscrits et les quotas sont des données par établissement, pas des feature flags de déploiement : ne pas confondre `features` (déploiement progressif côté Skull) avec les entitlements d'un établissement.
 - **Seeders obligatoires.** Référentiels (régions, cycles, niveaux, séries, matières, coefficients, barèmes, grilles de frais indicatives, rôles, modules) et jeux de démonstration passent par `database/seeders/` avec `upsert` idempotent. Aucune donnée de référence codée en dur dans les handlers.
 
@@ -26,7 +30,8 @@ Un handler sans test d'accès refusé est incomplet. Un calcul de moyenne, de ra
 Application full-stack Laravel for Rust avec frontend Inertia + React + TypeScript + Tailwind.
 
 - Rust edition 2024, crate `laravel-rust` (PostgreSQL, Redis, SQS), lib `app`.
-- Frontend : Inertia v3, React 19, TypeScript, Tailwind 4, Vite Plus, Node ≥ 22.
+- Frontend : Inertia v3, React 19, TypeScript, Tailwind 4, shadcn/ui, Vite Plus, Node ≥ 22.
+- Temps réel : Laravel Reverb (déjà configuré dans `.env`). Fichiers : disque `s3` compatible (RustFS local). Emails uniquement, jamais de SMS.
 - Tâches du projet dans Kaneo (projet « Skull Cm ») : chaque fonctionnalité correspond à une tâche et ses sous-tâches.
 
 ## Modèle de rôles
