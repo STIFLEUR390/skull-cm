@@ -3,6 +3,8 @@ use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
+use crate::support::i18n::Locale;
+
 #[model]
 #[derive(Authenticatable)]
 pub struct User {
@@ -14,6 +16,9 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    #[default]
+    pub is_super_admin: bool,
+    pub locale: Option<Locale>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
