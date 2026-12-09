@@ -1,13 +1,22 @@
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 
+use crate::models::User;
+use crate::support::i18n;
+
 pub struct HandleInertiaRequests;
 
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
+        let user: Option<User> = request.user().await?;
+        let locale = i18n::current();
+
         Ok(props! {
             name => laravel::config().app.name.clone(),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
+            auth => serde_json::json!({ "user": user }),
+            locale => locale.code(),
+            translations => i18n::translations(locale),
         })
     }
 

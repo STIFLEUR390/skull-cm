@@ -1,26 +1,53 @@
 use laravel::auth::Auth;
-use laravel::inertia::{Page, inertia, props};
-use laravel::model::create;
+use laravel::inertia::{self, Page, props};
+use laravel::model::{create, update};
 use laravel::prelude::*;
+use laravel::validation::invalid;
 
-use crate::models::{
-    Membership, MembershipPolicy, MembershipRole, MembershipStatus, School, SchoolPolicy, User,
-};
+use crate::models::{Membership, MembershipPolicy, MembershipRole, MembershipStatus, School, SchoolPolicy, User};
 use crate::support::tenant;
 
-#[laravel::input(fills = Membership)]
+#[laravel::input]
 #[validate(authorize(SchoolPolicy::manage_members, route("school")))]
 pub struct StoreMembership {
     #[validate(required, email, exists(User::email))]
     email: String,
-    #[validate(required, one_of("school_admin", "director", "censor", "discipline_master", "bursar", "cashier", "department_head", "teacher", "librarian", "parent", "student"))]
+    #[validate(
+        required,
+        one_of(
+            "director",
+            "censor",
+            "discipline_master",
+            "bursar",
+            "cashier",
+            "department_head",
+            "teacher",
+            "librarian",
+            "parent",
+            "student"
+        )
+    )]
     role: MembershipRole,
 }
 
-#[laravel::input(fills = Membership)]
+#[laravel::input]
 #[validate(authorize(MembershipPolicy::update, route("membership")))]
 pub struct UpdateMembership {
-    #[validate(required, one_of("school_admin", "director", "censor", "discipline_master", "bursar", "cashier", "department_head", "teacher", "librarian", "parent", "student"))]
+    #[validate(
+        required,
+        one_of(
+            "director",
+            "censor",
+            "discipline_master",
+            "bursar",
+            "cashier",
+            "department_head",
+            "teacher",
+            "librarian",
+            "parent",
+            "student"
+        )
+    )]
     role: MembershipRole,
     #[validate(required, one_of("invited", "active", "suspended"))]
     status: MembershipStatus,
@@ -36,10 +63,7 @@ pub async fn index(school: School) -> laravel::Result<Page> {
         .get()
         .await?;
 
-    Ok(inertia::render(
-        "Schools/Members",
-        props! { school, memberships },
-    ))
+    Ok(inertia::render("Schools/Members", props! { school, memberships }))
 }
 
 pub async fn store(school: School, Valid(form): Valid<StoreMembership>) -> laravel::Result<Redirect> {
@@ -50,7 +74,7 @@ pub async fn store(school: School, Valid(form): Valid<StoreMembership>) -> larav
     };
 
     let existing = Membership::query()
-        .filter(Membership::user_id.eq(user.id as i64))
+        .filter(Membership::user_id.eq(user.id))
         .filter(Membership::school_id.eq(school.id))
         .exists()
         .await?;
@@ -60,7 +84,7 @@ pub async fn store(school: School, Valid(form): Valid<StoreMembership>) -> larav
     }
 
     create!(Membership {
-        user_id: user.id as i64,
+        user_id: user.id,
         school_id: school.id,
         role: form.role,
         status: MembershipStatus::Active,
@@ -78,16 +102,16 @@ pub async fn update(
     let school = current(&school).await?;
     let mut membership = owned(&school, membership)?;
 
-    update!(membership { role: form.role, status: form.status }).await?;
+    update!(membership {
+        role: form.role,
+        status: form.status
+    })
+    .await?;
 
     Ok(back(&school))
 }
 
-pub async fn destroy(
-    auth: Auth<User>,
-    school: School,
-    membership: Membership,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(auth: Auth<User>, school: School, membership: Membership) -> laravel::Result<Redirect> {
     let user = auth.user().await?.or_abort(401)?;
     let school = current(&school).await?;
     let membership = owned(&school, membership)?;
@@ -102,7 +126,7 @@ async fn current(school: &School) -> laravel::Result<School> {
     let current = tenant::require_current_school().await?;
 
     if current.id != school.id {
-        return laravel::abort(404);
+        laravel::abort!(404);
     }
 
     Ok(current)
@@ -112,7 +136,7 @@ async fn current(school: &School) -> laravel::Result<School> {
 /// l'URL d'une école : elle est traitée comme inexistante.
 fn owned(school: &School, membership: Membership) -> laravel::Result<Membership> {
     if membership.school_id != school.id {
-        return laravel::abort(404);
+        laravel::abort!(404);
     }
 
     Ok(membership)

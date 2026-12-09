@@ -27,6 +27,6 @@ pub async fn current_school() -> laravel::Result<Option<School>> {
 pub async fn require_current_school() -> laravel::Result<School> {
     match current_school().await? {
         Some(school) => Ok(school),
-        None => laravel::abort(404),
+        None => laravel::abort!(404),
     }
 }

@@ -1,5 +1,5 @@
 use laravel::model::{BelongsTo, model};
-use laravel::prelude::*;
+use laravel::time::Timestamp;
 
 use crate::support::i18n::Locale;
 

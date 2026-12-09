@@ -1,6 +1,7 @@
 use laravel::auth::{Access, policy};
 use laravel::model::{BelongsTo, model};
 use laravel::prelude::*;
+use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::models::{School, User};
@@ -61,20 +62,14 @@ impl MembershipRole {
 
     /// Rôles qui administrent l'établissement et ses membres.
     pub fn administers_school(self) -> bool {
-        matches!(
-            self,
-            MembershipRole::SuperAdmin | MembershipRole::Director
-        )
+        matches!(self, MembershipRole::SuperAdmin | MembershipRole::Director)
     }
 
     /// Rôles qui peuvent paramétrer la caisse et la procédure bancaire.
     pub fn manages_finance(self) -> bool {
         matches!(
             self,
-            MembershipRole::SuperAdmin
-                | MembershipRole::Director
-                | MembershipRole::Bursar
-                | MembershipRole::Cashier
+            MembershipRole::SuperAdmin | MembershipRole::Director | MembershipRole::Bursar | MembershipRole::Cashier
         )
     }
 }
@@ -89,7 +84,7 @@ pub enum MembershipStatus {
 #[model]
 pub struct Membership {
     pub id: i64,
-    pub user_id: i64,
+    pub user_id: u64,
     pub school_id: i64,
     pub role: MembershipRole,
     pub status: MembershipStatus,
@@ -117,7 +112,7 @@ impl MembershipPolicy {
         }
 
         let membership = Membership::query()
-            .filter(Membership::user_id.eq(user.id as i64))
+            .filter(Membership::user_id.eq(user.id))
             .filter(Membership::school_id.eq(school_id))
             .filter(Membership::status.eq(MembershipStatus::Active))
             .first()

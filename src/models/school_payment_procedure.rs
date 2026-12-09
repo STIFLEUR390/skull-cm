@@ -1,5 +1,5 @@
 use laravel::model::{BelongsTo, model};
-use laravel::prelude::*;
+use laravel::time::Timestamp;
 
 use crate::models::School;
 
@@ -27,7 +27,7 @@ pub struct SchoolPaymentProcedure {
 }
 
 impl SchoolPaymentProcedure {
-    pub fn steps(&self) -> Vec<String> {
+    pub fn steps_list(&self) -> Vec<String> {
         serde_json::from_value(self.steps.clone()).unwrap_or_default()
     }
 
@@ -35,10 +35,7 @@ impl SchoolPaymentProcedure {
     /// les étapes sont renseignés.
     pub fn bank_ready(&self) -> bool {
         self.bank_name.as_ref().is_some_and(|v| !v.trim().is_empty())
-            && self
-                .bank_account_number
-                .as_ref()
-                .is_some_and(|v| !v.trim().is_empty())
-            && !self.steps().is_empty()
+            && self.bank_account_number.as_ref().is_some_and(|v| !v.trim().is_empty())
+            && !self.steps_list().is_empty()
     }
 }

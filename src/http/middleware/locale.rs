@@ -1,6 +1,7 @@
+use laravel::auth::Auth;
 use laravel::http::{Next, Request, Response, middleware};
-use laravel::prelude::*;
 
+use crate::models::User;
 use crate::support::i18n::{self, Locale};
 
 /// Applique la langue de l'utilisateur : session d'abord, puis préférence
@@ -18,10 +19,7 @@ pub async fn resolve_locale(auth: Auth<User>, request: Request, next: Next) -> l
 
     let user = auth.user().await?;
 
-    let locale = i18n::resolve(
-        chosen.or(user.as_ref().and_then(|user| user.locale)),
-        None,
-    );
+    let locale = i18n::resolve(chosen.or(user.as_ref().and_then(|user| user.locale)), None);
 
     i18n::set_current(locale);
 

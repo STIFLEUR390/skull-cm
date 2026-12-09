@@ -1,10 +1,9 @@
 use laravel::auth::{Access, policy};
 use laravel::model::{BelongsTo, HasMany, model};
-use laravel::prelude::*;
+use laravel::time::Timestamp;
 
 use crate::models::{
-    Division, Membership, MembershipStatus, Ministry, Region, SchoolPaymentProcedure, SchoolType,
-    Subsystem, User,
+    Division, Membership, MembershipStatus, Ministry, Region, SchoolPaymentProcedure, SchoolType, Subsystem, User,
 };
 use crate::support::i18n::Locale;
 
@@ -55,7 +54,7 @@ impl SchoolPolicy {
     /// Un super-admin voit tout ; un membre actif ne voit que son établissement.
     async fn member(user: &User, school_id: i64) -> laravel::Result<Option<Membership>> {
         Membership::query()
-            .filter(Membership::user_id.eq(user.id as i64))
+            .filter(Membership::user_id.eq(user.id))
             .filter(Membership::school_id.eq(school_id))
             .filter(Membership::status.eq(MembershipStatus::Active))
             .first()

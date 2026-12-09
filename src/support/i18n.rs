@@ -72,7 +72,11 @@ const MESSAGES: &[(&str, &str, &str)] = &[
     ("common.system", "Système", "System"),
     ("common.loading", "Chargement…", "Loading…"),
     ("common.none", "Aucun", "None"),
-    ("common.required", "Ce champ est obligatoire.", "This field is required."),
+    (
+        "common.required",
+        "Ce champ est obligatoire.",
+        "This field is required.",
+    ),
     ("schools.title", "Établissements", "Schools"),
     ("schools.create", "Nouvel établissement", "New school"),
     ("schools.edit", "Modifier l'établissement", "Edit school"),
@@ -122,12 +126,20 @@ const MESSAGES: &[(&str, &str, &str)] = &[
     ("payments.account_name", "Libellé du compte", "Account name"),
     ("payments.account_number", "Numéro de compte", "Account number"),
     ("payments.steps", "Étapes", "Steps"),
-    ("payments.validation_days", "Délai de validation (jours)", "Validation delay (days)"),
+    (
+        "payments.validation_days",
+        "Délai de validation (jours)",
+        "Validation delay (days)",
+    ),
     ("payments.bordereau", "Modèle de bordereau", "Deposit slip template"),
     ("payments.cash_ceiling", "Plafond espèces (FCFA)", "Cash ceiling (XAF)"),
     ("payments.cashier", "Responsable de caisse", "Cashier"),
     ("payments.saved", "Procédure enregistrée.", "Procedure saved."),
-    ("payments.requires_details", "Renseignez la banque, le compte et les étapes avant d'activer le paiement bancaire.", "Fill in the bank, account and steps before enabling bank payment."),
+    (
+        "payments.requires_details",
+        "Renseignez la banque, le compte et les étapes avant d'activer le paiement bancaire.",
+        "Fill in the bank, account and steps before enabling bank payment.",
+    ),
     ("payments.version", "Version", "Version"),
     ("files.title", "Fichiers", "Files"),
     ("files.photo", "Photo", "Photo"),
@@ -136,6 +148,79 @@ const MESSAGES: &[(&str, &str, &str)] = &[
     ("files.upload", "Téléverser", "Upload"),
     ("errors.forbidden", "Action non autorisée.", "Action not allowed."),
     ("errors.not_found", "Ressource introuvable.", "Resource not found."),
+    ("dashboard.title", "Tableau de bord", "Dashboard"),
+    ("dashboard.welcome", "Bonjour", "Hello"),
+    ("dashboard.my_schools", "Mes établissements", "My schools"),
+    ("schools.list", "Établissements", "Schools"),
+    ("schools.view", "Consulter", "View"),
+    ("schools.is_active", "Établissement actif", "Active school"),
+    ("schools.count", "établissement(s)", "school(s)"),
+    ("members.status", "Statut", "Status"),
+    ("members.invited", "Invité", "Invited"),
+    ("members.suspended", "Suspendu", "Suspended"),
+    ("payments.title", "Procédure de paiement", "Payment procedure"),
+    ("payments.history", "Historique des versions", "Version history"),
+    (
+        "payments.cash_only",
+        "Paiement à la caisse uniquement",
+        "Cash payment only",
+    ),
+    ("payments.settings", "Paramètres de la procédure", "Procedure settings"),
+    (
+        "payments.cash_help",
+        "Montant maximal accepté en espèces à la caisse.",
+        "Maximum amount accepted in cash at the cash desk.",
+    ),
+    (
+        "payments.steps_help",
+        "Une étape par ligne, dans l'ordre.",
+        "One step per line, in order.",
+    ),
+    ("files.uploaded", "Fichier téléversé.", "File uploaded."),
+    ("common.yes", "Oui", "Yes"),
+    ("common.no", "Non", "No"),
+    ("common.remove", "Retirer", "Remove"),
+    ("members.invite", "Inviter", "Invite"),
+    (
+        "members.empty",
+        "Aucun membre rattaché à cet établissement.",
+        "No member is attached to this school.",
+    ),
+    ("members.activate", "Réactiver", "Reactivate"),
+    ("members.suspend", "Suspendre", "Suspend"),
+    ("payments.procedure", "Procédure de paiement", "Payment procedure"),
+    ("payments.manage", "Gérer la procédure", "Manage procedure"),
+    (
+        "payments.no_procedure",
+        "Aucune procédure publiée.",
+        "No procedure published.",
+    ),
+    ("payments.add_step", "Ajouter une étape", "Add a step"),
+    (
+        "payments.step_placeholder",
+        "Ex. : Retirer un bordereau à la caisse",
+        "E.g.: Collect a payment slip at the cashier",
+    ),
+    (
+        "payments.steps_hint",
+        "Décrivez la procédure de l'établissement, étape par étape.",
+        "Describe the school procedure, step by step.",
+    ),
+    (
+        "payments.publish",
+        "Publier une nouvelle version",
+        "Publish a new version",
+    ),
+    (
+        "payments.bank_enabled",
+        "Paiement bancaire activé",
+        "Bank payment enabled",
+    ),
+    ("payments.cashier_name", "Caissier responsable", "Responsible cashier"),
+    ("schools.identity", "Identité", "Identity"),
+    ("schools.settings", "Paramètres", "Settings"),
+    ("schools.currency", "Monnaie", "Currency"),
+    ("schools.timezone", "Fuseau horaire", "Time zone"),
 ];
 
 const CURRENT_LOCALE: &str = "i18n.locale";
@@ -157,13 +242,7 @@ pub fn translate(locale: Locale, key: &str) -> &'static str {
             Locale::Fr => *fr,
             Locale::En => *en,
         })
-        .unwrap_or_else(|| {
-            MESSAGES
-                .iter()
-                .find(|(candidate, _, _)| *candidate == key)
-                .map(|(_, fr, _)| *fr)
-                .unwrap_or("")
-        })
+        .unwrap_or("")
 }
 
 /// Toutes les traductions d'une langue, envoyées une fois par page Inertia.

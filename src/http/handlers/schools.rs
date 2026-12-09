@@ -1,11 +1,11 @@
 use laravel::auth::Auth;
-use laravel::inertia::{Page, inertia, props};
-use laravel::model::create;
+use laravel::inertia::{self, Page, props};
+use laravel::model::{create, update};
 use laravel::prelude::*;
 
 use crate::models::{
-    Division, Membership, MembershipStatus, Ministry, Region, School, SchoolPaymentProcedure,
-    SchoolPolicy, SchoolType, Subsystem,
+    Division, Membership, MembershipStatus, Ministry, Region, School, SchoolPaymentProcedure, SchoolPolicy, SchoolType,
+    Subsystem,
 };
 use crate::support::i18n::Locale;
 
@@ -120,14 +120,18 @@ pub async fn dashboard(auth: Auth<crate::models::User>) -> laravel::Result<Page>
             .get()
             .await?
     } else {
+        let ids: Vec<i64> = Membership::query()
+            .filter(Membership::user_id.eq(user.id))
+            .filter(Membership::status.eq(MembershipStatus::Active))
+            .get()
+            .await?
+            .iter()
+            .map(|membership| membership.school_id)
+            .collect();
+
         School::query()
             .with((School::school_type, School::region))
-            .filter(School::id.eq_any(
-                Membership::query()
-                    .filter(Membership::user_id.eq(user.id as i64))
-                    .filter(Membership::status.eq(MembershipStatus::Active))
-                    .select(Membership::school_id),
-            ))
+            .filter(School::id.is_in(&ids))
             .order_by(School::name)
             .get()
             .await?
@@ -179,6 +183,7 @@ pub async fn show(school: School) -> laravel::Result<Page> {
 
     let memberships = Membership::query()
         .filter(Membership::school_id.eq(school.id))
+        .with(Membership::user)
         .order_by(Membership::role)
         .get()
         .await?;
