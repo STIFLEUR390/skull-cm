@@ -1,6 +1,37 @@
-# Laravel for Rust Application
+# Skull
 
-This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend.
+Skull est une plateforme SaaS de gestion d'établissements scolaires et de centres de formation au Cameroun : maternelle, primaire, secondaire général et technique, supérieur, CFP. Multi-établissements, bilingue (francophone et anglophone), accessible au téléphone.
+
+## Règles produit à ne jamais casser
+
+- **Multi-établissement réel.** Une seule base, un `school_id` explicite sur chaque table métier. Pas de scope global implicite : le contexte passe par l'utilisateur authentifié et son membership actif, et chaque requête métier filtre l'école explicitement. Toute route qui lit ou écrit des données d'école est couverte par une policy plus un test d'isolation entre deux écoles.
+- **Un compte par personne.** Un parent voit tous ses enfants, même répartis dans plusieurs établissements, depuis un seul compte. La relation parent-enfant (`guardianships`) est indépendante de l'école ; l'appartenance à une école (`memberships`) porte le rôle.
+- **Historique, jamais d'écrasement.** Une inscription (`enrollments`) est une ligne par élève, par école et par année scolaire. Une promotion crée une nouvelle ligne, elle ne réécrit pas l'ancienne. Idem pour les notes, les paiements et les abonnements.
+- **Paiements.** Pas de paiement en ligne obligatoire : le parent ou l'élève paie à la caisse en espèces, ou à la banque selon la procédure que l'établissement décrit lui-même. La saisie crée un paiement en attente ; seul un rôle dédié (intendant, économe, directeur, caissier selon paramétrage) le valide ; le reçu numéroté n'existe qu'après validation. Un reçu émis ne se modifie pas, il s'annule par un mouvement inverse tracé.
+- **Monnaie et fuseau.** Montants en francs CFA entiers (`i64`), jamais de flottant, jamais de centimes. Fuseau `Africa/Douala`. Dates au format camerounais.
+- **Deux sous-systèmes, un seul code.** Chaque classe, matière et bulletin appartient à un sous-système francophone ou anglophone. Les niveaux, barèmes (note /20 ou lettres GCE A–U / A–F), coefficients et documents diffèrent : ces différences vivent dans les données (seeders et tables de référence), pas dans des `if` éparpillés. L'interface est traduite en FR et EN.
+- **Abonnement SaaS, pas de plugin payant.** Chaque établissement paie un abonnement mensuel ou annuel, puis choisit ses modules facturés à la carte (bibliothèque, SMS, transport, admissions…). Les modules souscrits et les quotas sont des données par établissement, pas des feature flags de déploiement : ne pas confondre `features` (déploiement progressif côté Skull) avec les entitlements d'un établissement.
+- **Seeders obligatoires.** Référentiels (régions, cycles, niveaux, séries, matières, coefficients, barèmes, grilles de frais indicatives, rôles, modules) et jeux de démonstration passent par `database/seeders/` avec `upsert` idempotent. Aucune donnée de référence codée en dur dans les handlers.
+
+## Méthode : tests d'abord
+
+1. Écrire le test qui décrit le comportement attendu (HTTP feature test pour les routes, test direct pour le calcul, les jobs et les seeders).
+2. Lancer le test, le voir échouer pour la bonne raison.
+3. Écrire le minimum de code qui le fait passer, puis refactorer.
+
+Un handler sans test d'accès refusé est incomplet. Un calcul de moyenne, de rang, de reçu ou de montant dû sans test de cas limites est incomplet. Utiliser les seeders et les factories dans les tests plutôt que des insertions manuelles.
+
+## Stack
+
+Application full-stack Laravel for Rust avec frontend Inertia + React + TypeScript + Tailwind.
+
+- Rust edition 2024, crate `laravel-rust` (PostgreSQL, Redis, SQS), lib `app`.
+- Frontend : Inertia v3, React 19, TypeScript, Tailwind 4, Vite Plus, Node ≥ 22.
+- Tâches du projet dans Kaneo (projet « Skull Cm ») : chaque fonctionnalité correspond à une tâche et ses sous-tâches.
+
+## Modèle de rôles
+
+Super-admin Skull (exploitant de la plateforme), directeur / proviseur, censeur, surveillant général, intendant / économe, comptable-caissier, chef de département, enseignant, bibliothécaire, parent, élève. Un même utilisateur peut cumuler des rôles dans plusieurs écoles.
 
 ## Project Layout
 

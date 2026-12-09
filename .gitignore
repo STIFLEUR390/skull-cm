@@ -1,51 +1,43 @@
-*.log
-.DS_Store
+# Environment
 .env
-.env.backup
-.env.production
-/.cargo/config.local.toml
-/.codex
-/.cursor/
-/.idea
-/.nova
-/.vite
-/.vscode
-/.zed
-/bootstrap/ssr
+.env.*
+!.env.example
+
+# Rust
+/target
+**/*.rs.bk
+auth.json
+
+# Node / Vite
 /node_modules
 /public/build
 /public/hot
-/storage/framework/sessions/
-/target
-Thumbs.db
-
-/vendor/
+/bootstrap/ssr
+.npm
+*.log
 npm-debug.log
 yarn-error.log
 
-# Laravel 4 specific
-bootstrap/compiled.php
-app/storage/
-
-# Laravel 5 & Lumen specific
-public/storage
-public/hot
-
-# Laravel 5 & Lumen specific with changed public path
-public_html/storage
-public_html/hot
-
+# Laravel for Rust runtime
+/storage/framework/sessions/
+/storage/framework/cache/
+/storage/framework/views/
+/storage/logs/
 storage/*.key
-.env
-Homestead.yaml
-Homestead.json
-/.vagrant
-.phpunit.result.cache
-/.phpunit.cache
 
-/public/build
-/storage/pail
-.env.backup
-.env.production
+# SQLite locale
+/database/*.sqlite
+/database/*.sqlite3
+
+# Éditeurs / OS
+.DS_Store
+Thumbs.db
+/.idea
+/.vscode
+/.zed
+/.nova
+/.cursor/
+/.codex
+/.vite
+/.cargo/config.local.toml
 .phpactor.json
-auth.json
